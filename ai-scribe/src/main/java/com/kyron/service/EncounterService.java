@@ -243,10 +243,7 @@ public class EncounterService {
         Encounter saved =
                 encounterRepository.save(encounter);
 
-        saveNoteVersion(
-                saved,
-                saved.getProvider()
-        );
+        
 
         return mapToResponse(saved);
     }
