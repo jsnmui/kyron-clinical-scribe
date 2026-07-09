@@ -1,0 +1,63 @@
+# =========================
+# Java / Spring Boot
+# =========================
+
+# Maven build files
+ai-scribe/target/
+
+# IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Spring Boot local secrets
+ai-scribe/src/main/resources/application-local.yml
+ai-scribe/src/main/resources/application-secret.yml
+
+
+# =========================
+# React / Node
+# =========================
+
+# Dependencies
+ai-scribeui/node_modules/
+
+# Build output
+ai-scribeui/dist/
+ai-scribeui/build/
+
+# Environment variables
+ai-scribeui/.env
+ai-scribeui/.env.*
+
+# Vite cache
+ai-scribeui/.vite/
+
+
+# =========================
+# Environment files
+# =========================
+
+.env
+.env.*
+
+# =========================
+# OS files
+# =========================
+
+.DS_Store
+Thumbs.db
+
+
+# =========================
+# Logs
+# =========================
+
+*.log
+npm-debug.log*

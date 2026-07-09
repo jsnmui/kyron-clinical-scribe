@@ -1,0 +1,119 @@
+# AI Clinical Scribe
+
+## Overview
+
+AI Clinical Scribe is a full-stack application that allows healthcare
+providers to create patient encounters, generate AI-assisted SOAP notes,
+edit notes, and maintain an audit trail through note versioning.
+
+## Tech Stack
+
+### Backend
+
+-   Java
+-   Spring Boot
+-   Spring Security (JWT Authentication)
+-   Spring Data JPA
+-   Hibernate
+-   MySQL (AWS RDS compatible)
+
+### Frontend
+
+-   React
+-   Axios
+
+## Features Implemented
+
+### Authentication
+
+-   Secure login
+-   Role-based access (Admin and Provider)
+-   JWT authentication
+
+### Provider Features
+
+-   Create patient encounters
+-   Enter encounter transcripts
+-   Generate AI SOAP notes
+-   Edit SOAP notes
+-   Save notes
+-   Search ICD codes
+-   View previous encounters created by the logged-in provider
+-   Reopen existing encounters for editing
+
+### AI Note Templates
+
+-   Admin manages note templates
+-   Provider selects a template before generating a note
+-   AI generation changes based on the selected template
+
+### Note Versioning
+
+-   Every save creates a new note version
+-   Previous versions are never overwritten
+-   Version history is stored in the database
+-   Each version records:
+    -   Version number
+    -   Saved by provider
+    -   Timestamp
+    -   SOAP note snapshot
+
+### Administration
+
+-   Create providers
+-   Deactivate providers
+-   Manage AI note templates
+
+## Database
+
+Current entities include: - Provider - Patient - Encounter -
+NoteTemplate - NoteVersion
+
+## API Highlights
+
+-   Authentication
+-   Provider encounter management
+-   SOAP note generation
+-   SOAP note updates
+-   Note version history
+-   Provider management
+-   Template management
+
+## Future Improvements
+
+-   Better encounter search and filtering
+-   Rich version comparison
+-   Patient dashboard
+-   Export notes to PDF
+-   Enhanced UI styling
+
+## Author
+
+Developed as an AI Clinical Scribe project using Spring Boot, React, and
+MySQL.
+
+
+Test Accounts
+
+**Admin Account**
+```
+username: admin
+password: 123456
+```
+**Provider Account**
+```
+username: doctor1
+password: 123456
+```
+
+**Provider Account**
+```
+username: doctor2
+password: 123456
+```
+
+**Provider Account**
+```
+username: doctor3
+password: 123456
+```

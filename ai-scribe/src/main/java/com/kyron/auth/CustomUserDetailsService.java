@@ -1,0 +1,45 @@
+package com.kyron.auth;
+
+import com.kyron.entity.Provider;
+import com.kyron.repository.ProviderRepository;
+
+import org.springframework.security.core.userdetails.*;
+import org.springframework.stereotype.Service;
+
+
+@Service
+public class CustomUserDetailsService
+        implements UserDetailsService {
+
+
+    private final ProviderRepository repository;
+
+
+    public CustomUserDetailsService(
+            ProviderRepository repository) {
+
+        this.repository = repository;
+    }
+
+
+    @Override
+    public UserDetails loadUserByUsername(
+            String username) {
+
+
+        Provider provider =
+                repository.findByUsername(username)
+                        .orElseThrow(() ->
+                                new UsernameNotFoundException(
+                                        "User not found"
+                                )
+                        );
+
+
+        return User.builder()
+                .username(provider.getUsername())
+                .password(provider.getPassword())
+                .roles(provider.getRole())
+                .build();
+    }
+}
