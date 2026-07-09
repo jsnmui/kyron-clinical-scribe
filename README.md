@@ -15,6 +15,7 @@ edit notes, and maintain an audit trail through note versioning.
 -   Spring Security (JWT Authentication)
 -   Spring Data JPA
 -   Hibernate
+-   Flyway Database Migration
 -   MySQL (AWS RDS compatible)
 
 ### Frontend
@@ -66,8 +67,30 @@ edit notes, and maintain an audit trail through note versioning.
 
 ## Database
 
-Current entities include: - Provider - Patient - Encounter -
-NoteTemplate - NoteVersion
+Current tables include: 
+- provider 
+- patient 
+- encounter
+- note_template 
+- note_version 
+- icd10_code
+
+## Database Migrations
+
+Flyway is used to manage database schema migrations.
+
+Migration scripts are stored in: src/main/resources/db/migration
+
+Flyway automatically applies versioned migrations when the application starts.
+
+Examples:
+
+- V1__init.sql
+- V2__create_patient_encounter_tables.sql
+- V3__add_patient_index.sql
+- V4__create_note_version.sql
+
+This ensures the database schema is version controlled and consistent across environments.
 
 ## API Highlights
 
