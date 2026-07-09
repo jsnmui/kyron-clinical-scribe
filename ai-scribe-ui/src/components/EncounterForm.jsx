@@ -2,7 +2,7 @@ import { useState } from "react";
 import api from "../services/api";
 
 
-export default function EncounterForm({ setEncounterId }) {
+export default function EncounterForm({ setEncounterId, loadEncounters }) {
 
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -28,6 +28,8 @@ export default function EncounterForm({ setEncounterId }) {
 
 
             setEncounterId(response.data.id);
+
+            await loadEncounters();
 
             setMessage(
                 "Encounter created successfully"

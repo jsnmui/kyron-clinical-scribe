@@ -17,6 +17,8 @@ export default function ProviderDashboard() {
 
     const [history, setHistory] = useState([]);
 
+    const [historyEncounterId, setHistoryEncounterId] = useState(null);
+
 
     const [subjective, setSubjective] = useState("");
     const [objective, setObjective] = useState("");
@@ -43,7 +45,9 @@ export default function ProviderDashboard() {
                     "/provider/encounters"
                 );
 
+
             setEncounters(response.data);
+
 
         } catch (error) {
 
@@ -65,27 +69,32 @@ export default function ProviderDashboard() {
                     `/provider/encounters/${id}`
                 );
 
+
             const encounter = response.data;
 
-            setEncounterId(
-                encounter.id
-            );
+
+            setEncounterId(encounter.id);
+
 
             setSubjective(
                 encounter.subjective || ""
             );
 
+
             setObjective(
                 encounter.objective || ""
             );
+
 
             setAssessment(
                 encounter.assessment || ""
             );
 
+
             setPlan(
                 encounter.plan || ""
             );
+
 
         } catch (error) {
 
@@ -100,24 +109,48 @@ export default function ProviderDashboard() {
 
     const loadHistory = async (id) => {
 
+
+        // Clicking the same button hides history
+        if (historyEncounterId === id) {
+
+
+            setHistory([]);
+
+            setHistoryEncounterId(null);
+
+            return;
+
+        }
+
+
+
         try {
+
 
             const response =
                 await api.get(
                     `/provider/encounters/${id}/versions`
                 );
 
-            setHistory(
-                response.data
-            );
+
+
+            setHistory(response.data);
+
+
+            setHistoryEncounterId(id);
+
+
 
         } catch (error) {
 
+
             console.log(error);
+
 
         }
 
     };
+
 
 
 
@@ -127,6 +160,7 @@ export default function ProviderDashboard() {
         <>
 
             <Navbar />
+
 
             <h1>
                 Provider Dashboard
@@ -140,15 +174,19 @@ export default function ProviderDashboard() {
 
 
 
+
             {
 
                 encounters.map(encounter => (
 
                     <div key={encounter.id}>
 
+
                         <p>
 
-                            <b>Patient:</b>
+                            <b>
+                                Patient:
+                            </b>
 
                             {" "}
 
@@ -158,15 +196,19 @@ export default function ProviderDashboard() {
 
 
 
+
                         <p>
 
-                            <b>Encounter Date:</b>
+                            <b>
+                                Encounter Date:
+                            </b>
 
                             {" "}
 
                             {encounter.createdAt}
 
                         </p>
+
 
 
 
@@ -200,15 +242,148 @@ export default function ProviderDashboard() {
 
                         >
 
-                            View History
+                            {
+
+                                historyEncounterId === encounter.id
+
+                                ? "Hide History"
+
+                                : "View History"
+
+                            }
+
 
                         </button>
 
 
 
+
+
+                        {
+
+                            historyEncounterId === encounter.id &&
+
+                            <div>
+
+
+                                <h3>
+                                    Version History
+                                </h3>
+
+
+
+
+                                {
+
+                                    history.length === 0 ?
+
+                                    (
+
+                                        <p>
+                                            No saved versions found.
+                                        </p>
+
+                                    )
+
+                                    :
+
+                                    (
+
+                                        history.map(version => (
+
+                                            <div
+                                                key={
+                                                    version.versionNumber
+                                                }
+                                            >
+
+
+                                                <p>
+
+                                                    <b>
+                                                        Version:
+                                                    </b>
+
+                                                    {" "}
+
+                                                    {
+                                                        version.versionNumber
+                                                    }
+
+                                                </p>
+
+
+
+
+                                                <p>
+
+                                                    <b>
+                                                        Saved By:
+                                                    </b>
+
+                                                    {" "}
+
+                                                    {
+                                                        version.savedBy
+                                                    }
+
+                                                </p>
+
+
+
+
+                                                <p>
+
+                                                    <b>
+                                                        Saved At:
+                                                    </b>
+
+                                                    {" "}
+
+                                                    {
+                                                        version.createdAt
+                                                    }
+
+                                                </p>
+
+
+
+
+                                                <pre>
+
+                                                    {
+                                                        version.soapNote
+                                                    }
+
+                                                </pre>
+
+
+
+                                                <hr />
+
+
+                                            </div>
+
+                                        ))
+
+                                    )
+
+                                }
+
+
+                            </div>
+
+                        }
+
+
+
+
+
                         <hr />
 
+
                     </div>
+
 
                 ))
 
@@ -218,89 +393,10 @@ export default function ProviderDashboard() {
 
 
 
-            {
-
-                history.length > 0 &&
-
-                <>
-
-                    <h2>
-                        Version History
-                    </h2>
-
-                    {
-
-                        history.map(version => (
-
-                            <div
-                                key={version.versionNumber}
-                            >
-
-                                <p>
-
-                                    <b>Version:</b>
-
-                                    {" "}
-
-                                    {version.versionNumber}
-
-                                </p>
-
-
-
-                                <p>
-
-                                    <b>Saved By:</b>
-
-                                    {" "}
-
-                                    {version.savedBy}
-
-                                </p>
-
-
-
-                                <p>
-
-                                    <b>Saved At:</b>
-
-                                    {" "}
-
-                                    {version.createdAt}
-
-                                </p>
-
-
-
-                                <pre>
-
-                                    {version.soapNote}
-
-                                </pre>
-
-
-
-                                <hr />
-
-                            </div>
-
-                        ))
-
-                    }
-
-                </>
-
-            }
-
-
-
-
-
             <h2>
-
                 Create New Encounter
-
             </h2>
+
 
 
 
@@ -308,7 +404,10 @@ export default function ProviderDashboard() {
 
                 setEncounterId={setEncounterId}
 
+                loadEncounters={loadEncounters}
+
             />
+
 
 
 
@@ -329,27 +428,36 @@ export default function ProviderDashboard() {
 
 
 
+
                     <SoapNoteEditor
 
                         encounterId={encounterId}
 
+
                         subjective={subjective}
                         setSubjective={setSubjective}
+
 
                         objective={objective}
                         setObjective={setObjective}
 
+
                         assessment={assessment}
                         setAssessment={setAssessment}
+
 
                         plan={plan}
                         setPlan={setPlan}
 
+
                     />
+
 
                 </>
 
             }
+
+
 
         </>
 
