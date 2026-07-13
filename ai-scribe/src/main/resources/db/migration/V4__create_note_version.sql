@@ -1,5 +1,5 @@
 CREATE TABLE note_version (
-                              id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                              id BIGSERIAL PRIMARY KEY,
 
                               encounter_id BIGINT NOT NULL,
 
@@ -9,7 +9,7 @@ CREATE TABLE note_version (
 
                               saved_by BIGINT NOT NULL,
 
-                              created_at DATETIME NOT NULL,
+                              created_at TIMESTAMP NOT NULL,
 
                               CONSTRAINT fk_note_version_encounter
                                   FOREIGN KEY (encounter_id)

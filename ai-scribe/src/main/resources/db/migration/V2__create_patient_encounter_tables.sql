@@ -1,5 +1,5 @@
 CREATE TABLE encounter (
-                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                           id BIGSERIAL PRIMARY KEY,
 
                            patient_id BIGINT NOT NULL,
 
@@ -9,7 +9,7 @@ CREATE TABLE encounter (
 
                            soap_note TEXT,
 
-                           created_at DATETIME NOT NULL,
+                           created_at TIMESTAMP NOT NULL,
 
                            CONSTRAINT fk_encounter_patient
                                FOREIGN KEY (patient_id)

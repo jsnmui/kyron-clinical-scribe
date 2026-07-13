@@ -1,6 +1,5 @@
 CREATE TABLE note_template (
-
-                               id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                               id BIGSERIAL PRIMARY KEY,
 
                                name VARCHAR(255) NOT NULL,
 
@@ -9,7 +8,6 @@ CREATE TABLE note_template (
                                active BOOLEAN NOT NULL DEFAULT TRUE,
 
                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
 );
 
 

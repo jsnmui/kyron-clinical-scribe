@@ -3,7 +3,7 @@ ALTER TABLE encounter
     ADD COLUMN objective TEXT,
     ADD COLUMN assessment TEXT,
     ADD COLUMN plan TEXT,
-    ADD COLUMN updated_at DATETIME;
+    ADD COLUMN updated_at TIMESTAMP;
 
 
 ALTER TABLE encounter
