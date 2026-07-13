@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import com.kyron.repository.NoteTemplateRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -51,42 +52,39 @@ public class EncounterService {
 
                             Patient newPatient = new Patient();
 
-                            newPatient.setFirstName(
-                                    request.getFirstName()
-                            );
-
-                            newPatient.setLastName(
-                                    request.getLastName()
-                            );
-
-                            newPatient.setDateOfBirth(
-                                    request.getDateOfBirth()
-                            );
+                            newPatient.setFirstName(request.getFirstName());
+                            newPatient.setLastName(request.getLastName());
+                            newPatient.setDateOfBirth(request.getDateOfBirth());
 
                             return patientRepository.save(newPatient);
                         });
 
-
         Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+                SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
 
         String username = authentication.getName();
 
+        Provider provider =
+                providerRepository
+                        .findByUsername(username)
+                        .orElseThrow(() ->
+                                new RuntimeException("Provider not found")
+                        );
 
-        Provider provider = providerRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Provider not found"));
-
-
+        // Always create a NEW encounter
         Encounter encounter = new Encounter();
 
         encounter.setPatient(patient);
         encounter.setProvider(provider);
         encounter.setTranscript(request.getTranscript());
 
+        encounter.setDraft(true);
+        encounter.setLastEdited(LocalDateTime.now());
 
-
-        Encounter savedEncounter = encounterRepository.save(encounter);
-
+        Encounter savedEncounter =
+                encounterRepository.save(encounter);
 
         EncounterResponse response = new EncounterResponse();
 
@@ -110,15 +108,29 @@ public class EncounterService {
                 savedEncounter.getCreatedAt()
         );
 
+        response.setUpdatedAt(
+                savedEncounter.getUpdatedAt()
+        );
+
         response.setTranscript(
                 savedEncounter.getTranscript()
         );
 
-        response.setSubjective(savedEncounter.getSubjective());
-        response.setObjective(savedEncounter.getObjective());
-        response.setAssessment(savedEncounter.getAssessment());
-        response.setPlan(savedEncounter.getPlan());
-        response.setUpdatedAt(savedEncounter.getUpdatedAt());
+        response.setSubjective(
+                savedEncounter.getSubjective()
+        );
+
+        response.setObjective(
+                savedEncounter.getObjective()
+        );
+
+        response.setAssessment(
+                savedEncounter.getAssessment()
+        );
+
+        response.setPlan(
+                savedEncounter.getPlan()
+        );
 
         return response;
     }
@@ -239,11 +251,15 @@ public class EncounterService {
         encounter.setAssessment(soap.getAssessment());
         encounter.setPlan(soap.getPlan());
 
+        // Encounter is now complete
+        encounter.setDraft(false);
+        encounter.setLastEdited(LocalDateTime.now());
+
 
         Encounter saved =
                 encounterRepository.save(encounter);
 
-        
+
 
         return mapToResponse(saved);
     }
@@ -397,6 +413,8 @@ public class EncounterService {
         );
 
 
+        encounter.setLastEdited(LocalDateTime.now());
+
         Encounter saved =
                 encounterRepository.save(encounter);
 
@@ -490,4 +508,180 @@ public class EncounterService {
         return response;
     }
 
+
+    public EncounterResponse getCurrentDraft() {
+
+        Authentication auth =
+                SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
+
+        Provider provider =
+                providerRepository
+                        .findByUsername(auth.getName())
+                        .orElseThrow();
+
+        return encounterRepository
+                .findTopByProviderIdAndDraftTrueOrderByLastEditedDesc(
+                        provider.getId()
+                )
+                .map(this::mapToResponse)
+                .orElse(null);
+    }
+
+    public EncounterResponse saveDraft(
+            Long id,
+            DraftRequest request
+    ) {
+
+        Encounter encounter =
+                encounterRepository.findById(id)
+                        .orElseThrow(() ->
+                                new RuntimeException("Encounter not found")
+                        );
+
+
+        if (request.getTranscript() != null) {
+            encounter.setTranscript(request.getTranscript());
+        }
+
+
+        encounter.setSubjective(request.getSubjective());
+        encounter.setObjective(request.getObjective());
+        encounter.setAssessment(request.getAssessment());
+        encounter.setPlan(request.getPlan());
+        encounter.setDraft(true);
+        encounter.setLastEdited(LocalDateTime.now());
+
+
+
+        Encounter saved =
+                encounterRepository.save(encounter);
+
+
+        return mapToResponse(saved);
+    }
+
+    public EncounterResponse getLatestDraft() {
+
+        Authentication authentication =
+                SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
+
+        String username = authentication.getName();
+
+
+        Provider provider =
+                providerRepository
+                        .findByUsername(username)
+                        .orElseThrow(() ->
+                                new RuntimeException("Provider not found")
+                        );
+
+
+        Encounter encounter =
+                encounterRepository
+                        .findFirstByProviderIdAndDraftTrueOrderByLastEditedDesc(
+                                provider.getId()
+                        )
+                        .orElseThrow(() ->
+                                new RuntimeException("No draft found")
+                        );
+
+
+        return mapToResponse(encounter);
+    }
+
+    public EncounterResponse finalizeDraft(Long id) {
+
+        Encounter encounter =
+                encounterRepository.findById(id)
+                        .orElseThrow(() ->
+                                new RuntimeException("Encounter not found")
+                        );
+
+        if (!encounter.isDraft()) {
+            throw new RuntimeException("Encounter already finalized");
+        }
+
+
+        NoteVersion version = new NoteVersion();
+
+        version.setEncounter(encounter);
+
+        version.setSoapNote(
+                "Subjective:\n" +
+                        encounter.getSubjective() +
+                        "\n\nObjective:\n" +
+                        encounter.getObjective() +
+                        "\n\nAssessment:\n" +
+                        encounter.getAssessment() +
+                        "\n\nPlan:\n" +
+                        encounter.getPlan()
+        );
+
+
+        version.setVersionNumber(encounter.getVersions().size() + 1);
+
+
+        version.setSavedBy(encounter.getProvider());
+
+
+        noteVersionRepository.save(version);
+
+
+        // Mark encounter as completed
+        encounter.setDraft(false);
+
+        encounter.setLastEdited(
+                LocalDateTime.now()
+        );
+
+
+        Encounter saved =
+                encounterRepository.save(encounter);
+
+
+        return mapToResponse(saved);
+    }
+
+    public void createVersion(Long encounterId) {
+
+        Encounter encounter =
+                encounterRepository.findById(encounterId)
+                        .orElseThrow(() ->
+                                new RuntimeException("Encounter not found")
+                        );
+
+
+        NoteVersion version = new NoteVersion();
+
+        version.setEncounter(encounter);
+
+        version.setSoapNote(
+                "Subjective:\n" +
+                        encounter.getSubjective() +
+                        "\n\nObjective:\n" +
+                        encounter.getObjective() +
+                        "\n\nAssessment:\n" +
+                        encounter.getAssessment() +
+                        "\n\nPlan:\n" +
+                        encounter.getPlan()
+        );
+
+
+        version.setVersionNumber(
+                encounter.getVersions().size() + 1
+        );
+
+
+        version.setSavedBy(
+                encounter.getProvider()
+        );
+
+
+        noteVersionRepository.save(version);
+
+    }
 }

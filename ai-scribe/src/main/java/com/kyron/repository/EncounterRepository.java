@@ -24,4 +24,7 @@ public interface EncounterRepository
             Long providerId
     );
 
+    Optional<Encounter> findFirstByProviderIdAndDraftTrueOrderByLastEditedDesc(Long providerId);
+
+    Optional<Encounter> findTopByProviderIdAndDraftTrueOrderByLastEditedDesc(Long providerId);
 }

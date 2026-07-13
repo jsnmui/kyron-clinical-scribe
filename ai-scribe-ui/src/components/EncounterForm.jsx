@@ -2,7 +2,7 @@ import { useState } from "react";
 import api from "../services/api";
 
 
-export default function EncounterForm({ setEncounterId, loadEncounters }) {
+export default function EncounterForm({ setEncounterId,  setParentTranscript, loadEncounters }) {
 
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -28,6 +28,7 @@ export default function EncounterForm({ setEncounterId, loadEncounters }) {
 
 
             setEncounterId(response.data.id);
+            setParentTranscript(response.data.transcript || "");
 
             await loadEncounters();
 

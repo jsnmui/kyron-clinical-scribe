@@ -26,7 +26,7 @@ export default function SoapNoteEditor({
 
     const [templates, setTemplates] = useState([]);
     const [selectedTemplate, setSelectedTemplate] = useState("");
-
+    const [finalized, setFinalized] = useState(false);
 
 
     useEffect(() => {
@@ -140,55 +140,114 @@ export default function SoapNoteEditor({
 
 
 
+   const saveDraft = async () => {
+
+    try {
+
+        const response = await api.put(
+
+            `/provider/encounters/${encounterId}/draft`,
+
+            {
+                subjective,
+                objective,
+                assessment,
+                plan
+            }
+
+        );
+
+
+        // Update React state with what backend saved
+        setSubjective(
+            response.data.subjective || ""
+        );
+
+        setObjective(
+            response.data.objective || ""
+        );
+
+        setAssessment(
+            response.data.assessment || ""
+        );
+
+        setPlan(
+            response.data.plan || ""
+        );
+
+
+        setMessage(
+            "Draft saved successfully"
+        );
+
+
+    } catch(error) {
+
+
+        console.log(error);
+
+
+        setMessage(
+            "Failed to save draft"
+        );
+
+    }
+
+};
 
 
 
+const finalizeDraft = async () => {
 
-    const saveNote = async () => {
+    try {
 
-
-        try {
-
-
-            await api.put(
-
-                `/provider/encounters/${encounterId}`,
-
-                {
-                    subjective,
-                    objective,
-                    assessment,
-                    plan
-                }
-
-            );
+        await api.post(
+            `/provider/encounters/${encounterId}/finalize`
+        );
 
 
-
-            setMessage(
-                "Note saved successfully"
-            );
+        setFinalized(true);
 
 
-
-        } catch(error) {
-
-
-            console.log(error);
+        setMessage(
+            "Draft finalized successfully"
+        );
 
 
-            setMessage(
-                "Failed to save note"
-            );
+    } catch(error) {
 
+        console.log(error);
 
-        }
+        setMessage(
+            "Failed to finalize draft"
+        );
 
-    };
+    }
 
+};
 
+const createVersion = async () => {
 
+      try {
 
+        // Save current edits first
+        await saveDraft();
+
+        // Then create the version
+        await api.post(
+            `/provider/encounters/${encounterId}/versions`
+        );
+
+        setMessage("New version created successfully");
+
+    } catch (error) {
+
+        console.log(error);
+
+        setMessage("Failed to create version");
+    }
+
+};
 
 
 
@@ -455,17 +514,33 @@ export default function SoapNoteEditor({
 
             <button
 
-                onClick={saveNote}
+                onClick={saveDraft}
 
             >
 
-                Save Note
+                Save Draft
 
 
             </button>
+            <br />
+            <br />
+            <button
+                 onClick={createVersion}
+            >
+                Create New Version
+            </button>
 
 
-
+           <button
+                onClick={finalizeDraft}
+                disabled={finalized}
+>           
+                {
+                    finalized
+                    ? "Finalized"
+                    : "Finalize Draft"
+                }
+            </button>
 
 
             <p>

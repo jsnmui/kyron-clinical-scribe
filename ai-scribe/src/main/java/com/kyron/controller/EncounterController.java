@@ -1,9 +1,6 @@
 package com.kyron.controller;
 
-import com.kyron.dto.EncounterRequest;
-import com.kyron.dto.EncounterResponse;
-import com.kyron.dto.NoteVersionResponse;
-import com.kyron.dto.SoapNoteRequest;
+import com.kyron.dto.*;
 import com.kyron.service.EncounterService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
@@ -70,6 +67,43 @@ public class EncounterController {
     ){
 
         return  service.updateNote(id, request);
+
+    }
+
+    @GetMapping("/draft")
+    public EncounterResponse getLatestDraft() {
+
+        return service.getLatestDraft();
+
+    }
+
+    @PutMapping("/{id}/draft")
+    public EncounterResponse saveDraft(
+            @PathVariable Long id,
+            @RequestBody DraftRequest request
+    ) {
+
+        return service.saveDraft(id, request);
+
+    }
+
+
+    @PostMapping("/{id}/finalize")
+    public EncounterResponse finalizeDraft(
+            @PathVariable Long id
+    ) {
+
+        return service.finalizeDraft(id);
+
+    }
+
+
+    @PostMapping("/{id}/versions")
+    public void createVersion(
+            @PathVariable Long id
+    ) {
+
+        service.createVersion(id);
 
     }
 }

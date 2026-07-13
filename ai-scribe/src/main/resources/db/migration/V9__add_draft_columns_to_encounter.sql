@@ -1,0 +1,5 @@
+ALTER TABLE encounter
+    ADD COLUMN draft BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE encounter
+    ADD COLUMN last_edited DATETIME NULL;

@@ -24,15 +24,66 @@ export default function ProviderDashboard() {
     const [objective, setObjective] = useState("");
     const [assessment, setAssessment] = useState("");
     const [plan, setPlan] = useState("");
-
+    const [transcript, setTranscript] = useState("");
 
 
     useEffect(() => {
 
         loadEncounters();
-
+        
     }, []);
 
+    useEffect(() => {
+
+    if (!encounterId) {
+        return;
+    }
+
+
+    const timer = setTimeout(async () => {
+
+        try {
+
+            await api.put(
+                `/provider/encounters/${encounterId}/draft`,
+                {
+                    transcript,
+                    subjective,
+                    objective,
+                    assessment,
+                    plan
+                }
+            );
+
+
+            console.log("Draft autosaved");
+
+
+        } catch(error) {
+
+            console.log(
+                "Autosave failed",
+                error
+            );
+
+        }
+
+
+    }, 5000);
+
+
+
+    return () => clearTimeout(timer);
+
+
+    }, [
+        encounterId,
+        transcript,
+        subjective,
+        objective,
+        assessment,
+        plan
+    ]);
 
 
 
@@ -57,6 +108,60 @@ export default function ProviderDashboard() {
 
     };
 
+    const loadDraft = async () => {
+
+        try {
+
+            const response =
+                await api.get(
+                    "/provider/encounters/draft"
+                );
+
+
+            if (!response.data) {
+                return;
+            }
+
+
+            const encounter = response.data;
+
+
+            setEncounterId(encounter.id);
+
+
+            setTranscript(
+                encounter.transcript || ""
+            );
+
+
+            setSubjective(
+                encounter.subjective || ""
+            );
+
+
+            setObjective(
+                encounter.objective || ""
+            );
+
+
+            setAssessment(
+                encounter.assessment || ""
+            );
+
+
+            setPlan(
+                encounter.plan || ""
+            );
+
+
+        } catch(error) {
+
+            console.log("No draft found");
+
+        }
+
+    };
+
 
 
 
@@ -75,6 +180,9 @@ export default function ProviderDashboard() {
 
             setEncounterId(encounter.id);
 
+            setTranscript(
+                encounter.transcript || ""
+            );
 
             setSubjective(
                 encounter.subjective || ""
@@ -107,10 +215,11 @@ export default function ProviderDashboard() {
 
 
 
+
+
     const loadHistory = async (id) => {
 
 
-        // Clicking the same button hides history
         if (historyEncounterId === id) {
 
 
@@ -121,6 +230,7 @@ export default function ProviderDashboard() {
             return;
 
         }
+
 
 
 
@@ -155,6 +265,87 @@ export default function ProviderDashboard() {
 
 
 
+    // Convert SOAP blob into sections
+    const displaySoapNote = (soapNote) => {
+
+
+        try {
+
+
+            const soap = JSON.parse(soapNote);
+
+
+
+            return (
+
+                <>
+
+                    <h4>Subjective</h4>
+                    <p>
+                        {soap.subjective}
+                    </p>
+
+
+
+                    <h4>Objective</h4>
+                    <p>
+                        {soap.objective}
+                    </p>
+
+
+
+                    <h4>Assessment</h4>
+                    <p>
+                        {soap.assessment}
+                    </p>
+
+
+
+                    <h4>Plan</h4>
+                    <p>
+                        {soap.plan}
+                    </p>
+
+
+                </>
+
+            );
+
+
+        } catch {
+
+
+            return (
+
+                <pre>
+                    {soapNote}
+                </pre>
+
+            );
+
+        }
+
+
+    };
+
+    const startNewEncounter = () => {
+
+        setEncounterId(null);
+
+        setTranscript("");
+
+        setSubjective("");
+
+        setObjective("");
+
+        setAssessment("");
+
+        setPlan("");
+
+    };
+
+
+
     return (
 
         <>
@@ -168,6 +359,7 @@ export default function ProviderDashboard() {
 
 
 
+
             <h2>
                 Previous Encounters
             </h2>
@@ -175,9 +367,11 @@ export default function ProviderDashboard() {
 
 
 
+
             {
 
                 encounters.map(encounter => (
+
 
                     <div key={encounter.id}>
 
@@ -212,6 +406,7 @@ export default function ProviderDashboard() {
 
 
 
+
                         <button
 
                             onClick={() =>
@@ -228,7 +423,11 @@ export default function ProviderDashboard() {
 
 
 
+
+
                         {" "}
+
+
 
 
 
@@ -259,9 +458,11 @@ export default function ProviderDashboard() {
 
 
 
+
                         {
 
                             historyEncounterId === encounter.id &&
+
 
                             <div>
 
@@ -273,9 +474,11 @@ export default function ProviderDashboard() {
 
 
 
+
                                 {
 
                                     history.length === 0 ?
+
 
                                     (
 
@@ -285,17 +488,24 @@ export default function ProviderDashboard() {
 
                                     )
 
+
                                     :
+
 
                                     (
 
+
                                         history.map(version => (
 
+
                                             <div
+
                                                 key={
                                                     version.versionNumber
                                                 }
+
                                             >
+
 
 
                                                 <p>
@@ -311,6 +521,7 @@ export default function ProviderDashboard() {
                                                     }
 
                                                 </p>
+
 
 
 
@@ -332,6 +543,7 @@ export default function ProviderDashboard() {
 
 
 
+
                                                 <p>
 
                                                     <b>
@@ -349,29 +561,37 @@ export default function ProviderDashboard() {
 
 
 
-                                                <pre>
 
-                                                    {
+                                                {
+
+                                                    displaySoapNote(
                                                         version.soapNote
-                                                    }
+                                                    )
 
-                                                </pre>
+                                                }
+
+
 
 
 
                                                 <hr />
 
 
+
                                             </div>
+
 
                                         ))
 
                                     )
 
+
                                 }
 
 
+
                             </div>
+
 
                         }
 
@@ -393,16 +613,35 @@ export default function ProviderDashboard() {
 
 
 
+            <button
+                onClick={loadDraft}
+            >
+                Resume Draft
+            </button>
+
+
+            {" "}
+
+            <button
+                onClick={startNewEncounter}
+            >
+                New Encounter
+            </button>
+
             <h2>
                 Create New Encounter
             </h2>
 
+
+            
 
 
 
             <EncounterForm
 
                 setEncounterId={setEncounterId}
+
+                setParentTranscript={setTranscript}
 
                 loadEncounters={loadEncounters}
 
@@ -412,11 +651,15 @@ export default function ProviderDashboard() {
 
 
 
+
+
             {
 
                 encounterId &&
 
+
                 <>
+
 
                     <ICDSearch
 
@@ -429,10 +672,14 @@ export default function ProviderDashboard() {
 
 
 
+
                     <SoapNoteEditor
+
 
                         encounterId={encounterId}
 
+                        transcript={transcript}
+                        setTranscript={setTranscript}
 
                         subjective={subjective}
                         setSubjective={setSubjective}

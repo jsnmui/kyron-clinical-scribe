@@ -67,6 +67,11 @@ public class Encounter {
 
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
+    private boolean draft = true;
+
+    @Column(name = "last_edited")
+    private LocalDateTime lastEdited;
 
     @PrePersist
     public void prePersist(){
